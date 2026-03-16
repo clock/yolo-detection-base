@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{C3E4F5A6-B7C8-9012-DEFA-1234567890BC}</ProjectGuid>
+    <RootNamespace>yolo_detection_base</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 12.3.props" />
+  </ImportGroup>
+
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props"
+            Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')"
+            Label="LocalAppDataPlatform" />
+  </ImportGroup>
+
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props"
+            Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')"
+            Label="LocalAppDataPlatform" />
+  </ImportGroup>
+
+  <!-- dependency roots - update these if your layout differs -->
+  <PropertyGroup Label="UserMacros">
+    <LocalOpenCvRoot>$(SolutionDir).vs\deps\opencv test\build\install\</LocalOpenCvRoot>
+    <LocalTensorRtRoot>$(SolutionDir).vs\deps\TensorRT-10.9.0.34\</LocalTensorRtRoot>
+    <CudaRoot>C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.3\</CudaRoot>
+    <CudnnRoot>C:\Program Files\NVIDIA\CUDNN\v9.6\</CudnnRoot>
+  </PropertyGroup>
+
+  <!-- debug build -->
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>
+        $(ProjectDir);
+        $(ProjectDir)inference;
+        $(LocalOpenCvRoot)include;
+        $(LocalOpenCvRoot)include\opencv2;
+        $(CudaRoot)include;
+        $(CudnnRoot)include\12.6;
+        $(LocalTensorRtRoot)include;
+        %(AdditionalIncludeDirectories)
+      </AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>
+        $(LocalOpenCvRoot)lib;
+        $(CudaRoot)lib\x64;
+        $(CudnnRoot)lib\12.6\x64;
+        $(LocalTensorRtRoot)lib;
+        %(AdditionalLibraryDirectories)
+      </AdditionalLibraryDirectories>
+      <AdditionalDependencies>
+        cuda.lib;cudart.lib;
+        opencv_world490.lib;
+        nvinfer_10.lib;nvonnxparser_10.lib;
+        d3d11.lib;dxgi.lib;
+        setupapi.lib;strmiids.lib;
+        %(AdditionalDependencies)
+      </AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>
+xcopy /Y /D "$(LocalOpenCvRoot)bin\opencv_world490.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_dispatch_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_lean_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_plugin_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_builder_resource_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvonnxparser_10.dll" "$(OutDir)"
+xcopy /Y /D "$(CudnnRoot)bin\12.6\cudnn64_9.dll" "$(OutDir)"
+xcopy /Y /D "$(CudnnRoot)bin\12.6\cudnn_cnn64_9.dll" "$(OutDir)"
+xcopy /Y /D "$(CudnnRoot)bin\12.6\cudnn_ops64_9.dll" "$(OutDir)"
+xcopy /Y /D "$(CudnnRoot)bin\12.6\cudnn_graph64_9.dll" "$(OutDir)"
+      </Command>
+      <Message>copying runtime dlls to output directory</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+
+  <!-- release build -->
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>
+        $(ProjectDir);
+        $(ProjectDir)inference;
+        $(LocalOpenCvRoot)include;
+        $(LocalOpenCvRoot)include\opencv2;
+        $(CudaRoot)include;
+        $(CudnnRoot)include\12.6;
+        $(LocalTensorRtRoot)include;
+        %(AdditionalIncludeDirectories)
+      </AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>
+        $(LocalOpenCvRoot)lib;
+        $(CudaRoot)lib\x64;
+        $(CudnnRoot)lib\12.6\x64;
+        $(LocalTensorRtRoot)lib;
+        %(AdditionalLibraryDirectories)
+      </AdditionalLibraryDirectories>
+      <AdditionalDependencies>
+        cuda.lib;cudart.lib;
+        opencv_world490.lib;
+        nvinfer_10.lib;nvonnxparser_10.lib;
+        d3d11.lib;dxgi.lib;
+        setupapi.lib;strmiids.lib;
+        %(AdditionalDependencies)
+      </AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>
+xcopy /Y /D "$(LocalOpenCvRoot)bin\opencv_world490.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_dispatch_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_lean_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_plugin_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvinfer_builder_resource_10.dll" "$(OutDir)"
+xcopy /Y /D "$(LocalTensorRtRoot)lib\nvonnxparser_10.dll" "$(OutDir)"
+xcopy /Y /D "$(CudnnRoot)bin\12.6\cudnn64_9.dll" "$(OutDir)"
+xcopy /Y /D "$(CudnnRoot)bin\12.6\cudnn_cnn64_9.dll" "$(OutDir)"
+xcopy /Y /D "$(CudnnRoot)bin\12.6\cudnn_ops64_9.dll" "$(OutDir)"
+xcopy /Y /D "$(CudnnRoot)bin\12.6\cudnn_graph64_9.dll" "$(OutDir)"
+      </Command>
+      <Message>copying runtime dlls to output directory</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+
+  <!-- source files -->
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="capture\directshow_capture.cpp" />
+    <ClCompile Include="capture\webcam_capture.cpp" />
+    <ClCompile Include="capture\dxgi_capture.cpp" />
+    <ClCompile Include="capture\sample_grabber.cpp" />
+    <ClCompile Include="gpu\gpu_pipeline.cpp" />
+    <ClCompile Include="inference\yolo_trt_detector.cpp" />
+    <ClCompile Include="inference\yolo_cpu_detector.cpp" />
+  </ItemGroup>
+
+  <!-- header files -->
+  <ItemGroup>
+    <ClInclude Include="capture\capture_source.h" />
+    <ClInclude Include="capture\directshow_capture.h" />
+    <ClInclude Include="capture\webcam_capture.h" />
+    <ClInclude Include="capture\dxgi_capture.h" />
+    <ClInclude Include="capture\sample_grabber.h" />
+    <ClInclude Include="gpu\gpu_pipeline.h" />
+    <ClInclude Include="gpu\cuda_kernels.h" />
+    <ClInclude Include="inference\detector_interface.h" />
+    <ClInclude Include="inference\yolo_trt_detector.h" />
+    <ClInclude Include="inference\yolo_cpu_detector.h" />
+    <ClInclude Include="inference\engine_base.hpp" />
+    <ClInclude Include="inference\trt_engine.hpp" />
+    <ClInclude Include="inference\engine_factory.hpp" />
+    <ClInclude Include="util\frame_data.h" />
+    <ClInclude Include="util\thread_safe_queue.hpp" />
+  </ItemGroup>
+
+  <!-- cuda files - compiled for multiple gpu architectures -->
+  <ItemGroup>
+    <CudaCompile Include="gpu\cuda_kernels.cu">
+      <GenerateRelocatableDeviceCode Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</GenerateRelocatableDeviceCode>
+      <GenerateRelocatableDeviceCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</GenerateRelocatableDeviceCode>
+      <!-- turing sm_75, ampere sm_86, ada sm_89 - broader than just 3060ti -->
+      <CodeGeneration Condition="'$(Configuration)|$(Platform)'=='Release|x64'">compute_75,sm_75;compute_86,sm_86;compute_89,sm_89</CodeGeneration>
+      <CodeGeneration Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">compute_75,sm_75;compute_86,sm_86;compute_89,sm_89</CodeGeneration>
+      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Release|x64'">-allow-unsupported-compiler -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">-allow-unsupported-compiler -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH %(AdditionalOptions)</AdditionalOptions>
+    </CudaCompile>
+    <CudaCompile Include="inference\engine_fp16_kernels.cu">
+      <GenerateRelocatableDeviceCode Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</GenerateRelocatableDeviceCode>
+      <GenerateRelocatableDeviceCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</GenerateRelocatableDeviceCode>
+      <CodeGeneration Condition="'$(Configuration)|$(Platform)'=='Release|x64'">compute_75,sm_75;compute_86,sm_86;compute_89,sm_89</CodeGeneration>
+      <CodeGeneration Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">compute_75,sm_75;compute_86,sm_86;compute_89,sm_89</CodeGeneration>
+      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Release|x64'">-allow-unsupported-compiler -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">-allow-unsupported-compiler -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH %(AdditionalOptions)</AdditionalOptions>
+    </CudaCompile>
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 12.3.targets" />
+  </ImportGroup>
+
+</Project>

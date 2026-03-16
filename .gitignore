@@ -1,0 +1,58 @@
+# claude local
+.claude/
+
+# visual studio
+.vs/
+*.user
+*.suo
+*.db
+*.opendb
+*.VC.db
+*.VC.VC.opendb
+
+# build outputs
+x64/
+Debug/
+Release/
+bin/
+obj/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+
+# cuda intermediate
+*.ptx
+*.cubin
+*.fatbin
+
+# model files
+*.engine
+*.onnx
+*.pt
+*.pth
+*.weights
+classes.txt
+
+# media
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.mp4
+*.avi
+*.mkv
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# large deps (local only)
+TensorRT*/
+opencv*/
+cudnn*/
